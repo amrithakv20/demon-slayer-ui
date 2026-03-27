@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Demon Slayer: Breathing Styles</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Noto+Serif+JP:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --water: #00bfff;
+            --flame: #ff4500;
+            --thunder: #ffe000;
+            --wind: #00ff88;
+            --stone: #c08040;
+            --neutral: #aaaacc;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Noto Serif JP', serif;
+        }
+
+        /* Animated background gradient that shifts per technique */
+        #bg-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            transition: background 1.5s ease;
+            background: radial-gradient(ellipse at center, #0a0a1a 0%, #000 70%);
+        }
+
+        /* Decorative corner motifs */
+        .corner {
+            position: fixed;
+            width: 120px;
+            height: 120px;
+            z-index: 6;
+            opacity: 0.35;
+            transition: opacity 0.5s;
+        }
+        .corner svg { width: 100%; height: 100%; }
+        .corner.tl { top: 0; left: 0; }
+        .corner.tr { top: 0; right: 0; transform: scaleX(-1); }
+        .corner.bl { bottom: 0; left: 0; transform: scaleY(-1); }
+        .corner.br { bottom: 0; right: 0; transform: scale(-1); }
+
+        /* Top UI Panel */
+        #ui {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+            padding-top: 18px;
+        }
+
+        #main-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(255,255,255,0.4);
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        #kanji-title {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 12px;
+            margin: 4px 0 0 0;
+            text-shadow: 0 0 40px rgba(255,255,255,0.3);
+            opacity: 0.85;
+        }
+
+        /* Technique Name Display */
+        #technique-panel {
+            position: absolute;
+            bottom: 48%;
+            width: 100%;
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+            transform: translateY(50%);
+        }
+
+        #style-label {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 0.72rem;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 6px;
+        }
+
+        #technique-name {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #fff;
+            text-shadow: 0 0 20px currentColor;
+            transition: color 0.6s ease, text-shadow 0.6s ease;
+            margin: 0 0 4px 0;
+        }
+
+        #form-name {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 5px;
+            color: rgba(255,255,255,0.6);
+            transition: color 0.6s ease;
+            margin: 0;
+        }
+
+        /* Orb: technique indicator ring */
+        #orb {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 180px;
+            z-index: 8;
+            pointer-events: none;
+            transition: opacity 0.5s;
+            opacity: 0;
+        }
+        #orb.active { opacity: 1; }
+        #orb-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.15);
+            animation: orbPulse 2s ease-in-out infinite;
+        }
+        #orb-inner {
+            position: absolute;
+            inset: 20px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.1);
+            animation: orbPulse 2s ease-in-out infinite reverse;
+        }
+        @keyframes orbPulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.08); opacity: 1; }
+        }
+
+        /* Gesture Guide - bottom left */
+        #gesture-guide {
+            position: fixed;
+            left: 16px;
+            bottom: 16px;
+            z-index: 15;
+            background: rgba(0,0,0,0.65);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 12px 16px;
+            backdrop-filter: blur(8px);
+        }
+        #gesture-guide h3 {
+            font-family: 'Cinzel Decorative', serif;
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 4px;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+        .gesture-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+        .gesture-icon {
+            font-size: 1.1rem;
+            width: 22px;
+            text-align: center;
+        }
+        .gesture-text {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 0.65rem;
+            color: rgba(255,255,255,0.75);
+            letter-spacing: 1px;
+        }
+        .gesture-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Breathing animation indicator - top right */
+        #breath-indicator {
+            position: fixed;
+            right: 20px;
+            top: 20px;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        #breath-indicator.active { opacity: 1; }
+        #breath-label {
+            font-family: 'Noto Serif JP', serif;
+            font-size: 0.55rem;
+            letter-spacing: 4px;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+        }
+        #breath-bar-bg {
+            width: 4px;
+            height: 60px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        #breath-bar {
+            width: 100%;
+            background: #fff;
+            border-radius: 2px;
+            animation: breathAnim 3s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+        @keyframes breathAnim {
+            0%,100% { height: 10%; }
+            50% { height: 100%; }
+        }
+
+        /* Video container */
+        #video-container {
+            position: absolute;
+            bottom: 2%;
+            left: 18%;
+            transform: translateX(-50%) scaleX(-1);
+            width: 85vw;
+            max-width: 440px;
+            height: 42vh;
+            border: 1px solid rgba(255,255,255,0.12);
+            z-index: 20;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(0,0,0,0.9), inset 0 0 20px rgba(255,255,255,0.03);
+        }
+
+        /* Technique-colored glow on video */
+        #video-glow {
+            position: absolute;
+            inset: -2px;
+            border-radius: 22px;
+            z-index: 21;
+            pointer-events: none;
+            transition: box-shadow 0.8s ease;
+        }
+
+        video { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; }
+        #output_canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        /* Grain overlay */
+        #grain {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 30;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E");
+        }
+
+        /* Horizontal divider lines */
+        .h-line {
+            position: fixed;
+            left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.08), transparent);
+            z-index: 5;
+            pointer-events: none;
+        }
+        .h-line.top { top: 90px; }
+        .h-line.bot { bottom: 120px; }
+
+        /* Flash effect */
+        #flash {
+            position: fixed;
+            inset: 0;
+            z-index: 25;
+            pointer-events: none;
+            opacity: 0;
+            background: #fff;
+            transition: opacity 0.05s;
+        }
+    </style>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div id="bg-overlay"></div>
+<div id="flash"></div>
+
+<!-- Corner decorations -->
+<div class="corner tl"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 0 L60 0 L0 60 Z" fill="rgba(255,255,255,0.04)"/>
+    <path d="M0 0 L100 0 L0 100" stroke="rgba(255,255,255,0.12)" stroke-width="1" fill="none"/>
+    <path d="M10 0 L10 80 Q10 90 20 90 L100 90" stroke="rgba(255,255,255,0.06)" stroke-width="0.5" fill="none"/>
+</svg></div>
+<div class="corner tr"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 0 L60 0 L0 60 Z" fill="rgba(255,255,255,0.04)"/>
+    <path d="M0 0 L100 0 L0 100" stroke="rgba(255,255,255,0.12)" stroke-width="1" fill="none"/>
+    <path d="M10 0 L10 80 Q10 90 20 90 L100 90" stroke="rgba(255,255,255,0.06)" stroke-width="0.5" fill="none"/>
+</svg></div>
+<div class="corner bl"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 0 L60 0 L0 60 Z" fill="rgba(255,255,255,0.04)"/>
+    <path d="M0 0 L100 0 L0 100" stroke="rgba(255,255,255,0.12)" stroke-width="1" fill="none"/>
+    <path d="M10 0 L10 80 Q10 90 20 90 L100 90" stroke="rgba(255,255,255,0.06)" stroke-width="0.5" fill="none"/>
+</svg></div>
+<div class="corner br"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 0 L60 0 L0 60 Z" fill="rgba(255,255,255,0.04)"/>
+    <path d="M0 0 L100 0 L0 100" stroke="rgba(255,255,255,0.12)" stroke-width="1" fill="none"/>
+    <path d="M10 0 L10 80 Q10 90 20 90 L100 90" stroke="rgba(255,255,255,0.06)" stroke-width="0.5" fill="none"/>
+</svg></div>
+
+<div class="h-line top"></div>
+<div class="h-line bot"></div>
+
+<div id="grain"></div>
+
+<!-- UI -->
+<div id="ui">
+    <p id="main-title">Demon Slayer</p>
+    <p id="kanji-title">鬼滅の刃</p>
+</div>
+
+<div id="technique-panel">
+    <p id="style-label">Breathing Style</p>
+    <p id="technique-name">Awaiting Technique</p>
+    <p id="form-name">— Show your hand to begin —</p>
+</div>
+
+<!-- Center orb -->
+<div id="orb">
+    <div id="orb-ring"></div>
+    <div id="orb-inner"></div>
+</div>
+
+<!-- Breath indicator -->
+<div id="breath-indicator">
+    <div id="breath-label">Breathing</div>
+    <div id="breath-bar-bg"><div id="breath-bar"></div></div>
+</div>
+
+<!-- Gesture guide -->
+<div id="gesture-guide">
+    <h3>Gestures</h3>
+    <div class="gesture-row">
+        <div class="gesture-icon">🤌</div>
+        <div class="gesture-dot" style="background:#ff4500"></div>
+        <div class="gesture-text">Pinch → Flame Breathing</div>
+    </div>
+    <div class="gesture-row">
+        <div class="gesture-icon">🖐️</div>
+        <div class="gesture-dot" style="background:#00bfff"></div>
+        <div class="gesture-text">Open Hand → Water Breathing</div>
+    </div>
+    <div class="gesture-row">
+        <div class="gesture-icon">✌️</div>
+        <div class="gesture-dot" style="background:#ffe000"></div>
+        <div class="gesture-text">Two Fingers → Thunder Breathing</div>
+    </div>
+    <div class="gesture-row">
+        <div class="gesture-icon">☝️</div>
+        <div class="gesture-dot" style="background:#00ff88"></div>
+        <div class="gesture-text">One Finger → Wind Breathing</div>
+    </div>
+    <div class="gesture-row">
+        <div class="gesture-icon">✊</div>
+        <div class="gesture-dot" style="background:#c08040"></div>
+        <div class="gesture-text">Fist → Stone Breathing</div>
+    </div>
+</div>
+
+<!-- Video -->
+<div id="video-container">
+    <div id="video-glow"></div>
+    <video class="input_video"></video>
+    <canvas id="output_canvas"></canvas>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+// ── Scene ──────────────────────────────────────────────────────────────
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 1000);
+cam.position.z = 55;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1.5, 0.4, 0.85);
+composer.addPass(bloom);
+
+// ── Particles ──────────────────────────────────────────────────────────
+const COUNT = 20000;
+const geo = new THREE.BufferGeometry();
+const pos = new Float32Array(COUNT * 3);
+const col = new Float32Array(COUNT * 3);
+const siz = new Float32Array(COUNT);
+const tPos = new Float32Array(COUNT * 3);
+const tCol = new Float32Array(COUNT * 3);
+const tSiz = new Float32Array(COUNT);
+
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+geo.setAttribute('size', new THREE.BufferAttribute(siz, 1));
+
+const pts = new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 0.3, vertexColors: true,
+    blending: THREE.AdditiveBlending,
+    transparent: true, depthWrite: false
+}));
+scene.add(pts);
+
+// ── Technique Configurations ───────────────────────────────────────────
+const TECHNIQUES = {
+    neutral: {
+        name: 'Awaiting Technique',
+        form: '— Show your hand to begin —',
+        color: '#aaaacc',
+        glow: '#8888bb',
+        bg: 'radial-gradient(ellipse at center, #0a0a1a 0%, #000 70%)',
+        bloom: 1.0,
+        shake: 0,
+        videoGlow: 'none',
+    },
+    water: {
+        name: 'Water Breathing',
+        form: '水の呼吸 · First Form: Water Surface Slash',
+        color: '#00bfff',
+        glow: '#00bfff',
+        bg: 'radial-gradient(ellipse at 50% 30%, #001830 0%, #000510 60%, #000 100%)',
+        bloom: 2.2,
+        shake: 0.1,
+        videoGlow: '0 0 30px rgba(0,191,255,0.5)',
+    },
+    flame: {
+        name: 'Flame Breathing',
+        form: '炎の呼吸 · Ninth Form: Rengoku',
+        color: '#ff4500',
+        glow: '#ff4500',
+        bg: 'radial-gradient(ellipse at 50% 60%, #200500 0%, #100200 60%, #000 100%)',
+        bloom: 3.0,
+        shake: 0.5,
+        videoGlow: '0 0 40px rgba(255,69,0,0.6)',
+    },
+    thunder: {
+        name: 'Thunder Breathing',
+        form: '雷の呼吸 · First Form: Thunderclap and Flash',
+        color: '#ffe000',
+        glow: '#ffe000',
+        bg: 'radial-gradient(ellipse at 50% 50%, #181200 0%, #0a0800 60%, #000 100%)',
+        bloom: 3.5,
+        shake: 0.7,
+        videoGlow: '0 0 40px rgba(255,224,0,0.65)',
+    },
+    wind: {
+        name: 'Wind Breathing',
+        form: '風の呼吸 · Second Form: Claws — Turbulent Slash',
+        color: '#00ff88',
+        glow: '#00ff88',
+        bg: 'radial-gradient(ellipse at 30% 50%, #001a0a 0%, #000b05 60%, #000 100%)',
+        bloom: 2.5,
+        shake: 0.3,
+        videoGlow: '0 0 35px rgba(0,255,136,0.5)',
+    },
+    stone: {
+        name: 'Stone Breathing',
+        form: '岩の呼吸 · Fifth Form: Arcs of Justice',
+        color: '#c08040',
+        glow: '#c08040',
+        bg: 'radial-gradient(ellipse at 50% 80%, #1a0e00 0%, #0a0700 60%, #000 100%)',
+        bloom: 2.0,
+        shake: 0.4,
+        videoGlow: '0 0 30px rgba(192,128,64,0.5)',
+    },
+};
+
+// ── Particle Builders ──────────────────────────────────────────────────
+function hex2rgb(hex) {
+    const r = parseInt(hex.slice(1,3),16)/255;
+    const g = parseInt(hex.slice(3,5),16)/255;
+    const b = parseInt(hex.slice(5,7),16)/255;
+    return {r,g,b};
+}
+
+function setTarget(i, x, y, z, r, g, b, s) {
+    tPos[i*3]=x; tPos[i*3+1]=y; tPos[i*3+2]=z;
+    tCol[i*3]=r; tCol[i*3+1]=g; tCol[i*3+2]=b;
+    tSiz[i]=s;
+}
+
+function buildNeutral(i) {
+    if (i < COUNT * 0.06) {
+        const r = 18 + Math.random()*15;
+        const t = Math.random()*6.28; const p = Math.random()*3.14;
+        return [r*Math.sin(p)*Math.cos(t), r*Math.sin(p)*Math.sin(t), r*Math.cos(p), 0.1, 0.1, 0.2, 0.4];
+    }
+    return [0,0,0,0,0,0,0];
+}
+
+function buildWater(i) {
+    const c = hex2rgb('#00bfff');
+    const t = i/COUNT;
+    if (i < COUNT * 0.15) {
+        // Flowing wave spirals
+        const loops = 8; const angle = t*loops*Math.PI*2*6.67;
+        const radius = 2 + t * 38;
+        const wave = Math.sin(t * loops * Math.PI * 2) * 8;
+        return [radius*Math.cos(angle), wave + (Math.random()-0.5)*3, radius*Math.sin(angle)*0.4, c.r*0.5, c.g*0.5, c.b, 1.2];
+    } else if (i < COUNT * 0.3) {
+        // Ripple rings
+        const rings = 8; const ring = Math.floor(Math.random()*rings);
+        const r = 5 + ring * 5; const angle = Math.random()*Math.PI*2;
+        return [r*Math.cos(angle), (Math.random()-0.5)*2, r*Math.sin(angle)*0.3, c.r, c.g, c.b, 1.5];
+    } else {
+        const r2 = 40 + Math.random()*60; const th = Math.random()*Math.PI*2; const ph = Math.acos(2*Math.random()-1);
+        return [r2*Math.sin(ph)*Math.cos(th), r2*Math.sin(ph)*Math.sin(th), r2*Math.cos(ph), 0.05, 0.3, 0.6, 0.5];
+    }
+}
+
+function buildFlame(i) {
+    const t = i/COUNT;
+    if (i < COUNT * 0.05) {
+        // Bright core
+        const r = Math.random()*6; const th = Math.random()*6.28; const ph = Math.acos(2*Math.random()-1);
+        return [r*Math.sin(ph)*Math.cos(th), r*Math.sin(ph)*Math.sin(th), r*Math.cos(ph), 3, 1.0, 0.1, 3.0];
+    } else if (i < COUNT * 0.4) {
+        // Upward flame spirals
+        const arms = 5; const armIdx = i % arms;
+        const angle = (t*20) + (armIdx * Math.PI*2/arms);
+        const radius = 1 + t*20;
+        const height = Math.pow(t,0.5)*35 - 10;
+        const flicker = (Math.random()-0.5)*4;
+        const fade = 1 - t;
+        return [radius*Math.cos(angle) + flicker, height, radius*Math.sin(angle)*0.5 + flicker, 2.5*fade, 0.3*fade, 0, 1.5];
+    } else {
+        const r2 = 30 + Math.random()*60; const th = Math.random()*6.28; const ph = Math.acos(2*Math.random()-1);
+        return [r2*Math.sin(ph)*Math.cos(th), r2*Math.sin(ph)*Math.sin(th), r2*Math.cos(ph), 0.4, 0.05, 0, 0.4];
+    }
+}
+
+function buildThunder(i) {
+    const t = i/COUNT;
+    if (i < COUNT * 0.1) {
+        // Bolt core — vertical lightning columns
+        const col = Math.floor(Math.random()*6) - 3;
+        const y = (Math.random()-0.5)*60;
+        const jitter = (Math.random()-0.5)*2;
+        return [col*6 + jitter, y, jitter, 3, 2.5, 0, 2.5];
+    } else if (i < COUNT * 0.35) {
+        // Arc streaks outward
+        const angle = Math.random()*Math.PI*2;
+        const r = 5 + Math.random()*35;
+        const jit = (Math.random()-0.5)*3;
+        return [r*Math.cos(angle)+jit, (Math.random()-0.5)*10, r*Math.sin(angle)+jit, 2, 1.8, 0, 1.2];
+    } else {
+        const r2 = 35+Math.random()*60; const th = Math.random()*6.28; const ph = Math.acos(2*Math.random()-1);
+        return [r2*Math.sin(ph)*Math.cos(th), r2*Math.sin(ph)*Math.sin(th), r2*Math.cos(ph), 0.5, 0.4, 0, 0.4];
+    }
+}
+
+function buildWind(i) {
+    const t = i/COUNT;
+    if (i < COUNT * 0.35) {
+        // Slashing arc curves
+        const slashes = 6; const s = i % slashes;
+        const baseAngle = s * (Math.PI*2/slashes);
+        const sweepAngle = baseAngle + t*3;
+        const r = 5 + t*40;
+        const turbulence = Math.sin(t*12)*4;
+        return [r*Math.cos(sweepAngle)+turbulence, r*Math.sin(sweepAngle)+turbulence, (Math.random()-0.5)*15, 0, 1.5, 0.4, 1.0];
+    } else {
+        const r2 = 35+Math.random()*65; const th = Math.random()*6.28; const ph = Math.acos(2*Math.random()-1);
+        return [r2*Math.sin(ph)*Math.cos(th), r2*Math.sin(ph)*Math.sin(th), r2*Math.cos(ph), 0, 0.4, 0.15, 0.4];
+    }
+}
+
+function buildStone(i) {
+    const t = i/COUNT;
+    if (i < COUNT * 0.1) {
+        // Dense core cluster
+        const r = Math.random()*12; const th = Math.random()*6.28; const ph = Math.acos(2*Math.random()-1);
+        return [r*Math.sin(ph)*Math.cos(th), r*Math.sin(ph)*Math.sin(th), r*Math.cos(ph), 1.2, 0.6, 0.2, 2.0];
+    } else if (i < COUNT * 0.4) {
+        // Shards flying outward — flat disk
+        const angle = Math.random()*Math.PI*2;
+        const r = 10 + Math.random()*35;
+        const height = (Math.random()-0.5)*5;
+        return [r*Math.cos(angle), height, r*Math.sin(angle), 0.9, 0.45, 0.15, 0.9];
+    } else if (i < COUNT * 0.5) {
+        // Orbiting rock fragments
+        const angle = t*Math.PI*2*8; const r = 15+Math.random()*10;
+        return [r*Math.cos(angle), (Math.random()-0.5)*20, r*Math.sin(angle), 0.7, 0.35, 0.1, 1.2];
+    } else {
+        const r2 = 35+Math.random()*60; const th = Math.random()*6.28; const ph = Math.acos(2*Math.random()-1);
+        return [r2*Math.sin(ph)*Math.cos(th), r2*Math.sin(ph)*Math.sin(th), r2*Math.cos(ph), 0.3, 0.15, 0.05, 0.3];
+    }
+}
+
+const builders = { neutral: buildNeutral, water: buildWater, flame: buildFlame, thunder: buildThunder, wind: buildWind, stone: buildStone };
+
+// ── State ──────────────────────────────────────────────────────────────
+let currentTech = 'neutral';
+let shakeIntensity = 0;
+let glowColor = '#aaaacc';
+let rotZ = 0, rotY = 0;
+
+function flashScreen() {
+    const f = document.getElementById('flash');
+    f.style.opacity = '0.6';
+    setTimeout(() => f.style.opacity = '0', 150);
+}
+
+function updateState(tech) {
+    if (currentTech === tech) return;
+    currentTech = tech;
+    const cfg = TECHNIQUES[tech];
+
+    // UI updates
+    document.getElementById('technique-name').innerText = cfg.name;
+    document.getElementById('technique-name').style.color = cfg.color;
+    document.getElementById('form-name').innerText = cfg.form;
+    document.getElementById('form-name').style.color = cfg.color + '99';
+    document.getElementById('bg-overlay').style.background = cfg.bg;
+    document.getElementById('video-glow').style.boxShadow = cfg.videoGlow;
+    glowColor = cfg.glow;
+    bloom.strength = cfg.bloom;
+    shakeIntensity = cfg.shake;
+
+    // Orb & breath indicator
+    const orb = document.getElementById('orb');
+    const breath = document.getElementById('breath-indicator');
+    const breathBar = document.getElementById('breath-bar');
+    if (tech !== 'neutral') {
+        orb.classList.add('active');
+        breath.classList.add('active');
+        breathBar.style.background = cfg.color;
+        document.getElementById('orb-ring').style.borderColor = cfg.color + '55';
+        document.getElementById('orb-inner').style.borderColor = cfg.color + '33';
+        flashScreen();
+    } else {
+        orb.classList.remove('active');
+        breath.classList.remove('active');
+    }
+
+    // Rebuild particles
+    const builder = builders[tech];
+    for (let i = 0; i < COUNT; i++) {
+        const p = builder(i);
+        tPos[i*3]=p[0]; tPos[i*3+1]=p[1]; tPos[i*3+2]=p[2];
+        tCol[i*3]=p[3]; tCol[i*3+1]=p[4]; tCol[i*3+2]=p[5];
+        tSiz[i]=p[6];
+    }
+
+    rotZ = 0; rotY = 0;
+}
+
+// ── Hand Tracking ──────────────────────────────────────────────────────
+const videoEl = document.querySelector('.input_video');
+const canvasEl = document.getElementById('output_canvas');
+const ctx2d = canvasEl.getContext('2d');
+
+const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
+hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.7 });
+
+hands.onResults(results => {
+    canvasEl.width = videoEl.videoWidth;
+    canvasEl.height = videoEl.videoHeight;
+    ctx2d.clearRect(0, 0, canvasEl.width, canvasEl.height);
+    let detected = 'neutral';
+
+    if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+        results.multiHandLandmarks.forEach(lm => {
+            drawConnectors(ctx2d, lm, HAND_CONNECTIONS, { color: glowColor, lineWidth: 5 });
+            drawLandmarks(ctx2d, lm, { color: '#fff', lineWidth: 1, radius: 2 });
+
+            const isUp = (tip, pip) => lm[tip].y < lm[pip].y;
+            const pinch = Math.hypot(lm[8].x - lm[4].x, lm[8].y - lm[4].y);
+
+            const i8  = isUp(8, 6);
+            const i12 = isUp(12, 10);
+            const i16 = isUp(16, 14);
+            const i20 = isUp(20, 18);
+
+            // Gesture detection (priority order)
+            if (pinch < 0.04) {
+                detected = 'flame';          // Pinch → Flame
+            } else if (i8 && i12 && i16 && i20) {
+                detected = 'water';          // All 4 fingers → Water
+            } else if (i8 && i12 && !i16 && !i20) {
+                detected = 'thunder';        // Index + Middle → Thunder
+            } else if (i8 && !i12 && !i16 && !i20) {
+                detected = 'wind';           // Index only → Wind
+            } else if (!i8 && !i12 && !i16 && !i20) {
+                detected = 'stone';          // All fingers down (fist) → Stone
+            }
+        });
+    }
+
+    updateState(detected);
+});
+
+const cameraUtil = new Camera(videoEl, {
+    onFrame: async () => { await hands.send({ image: videoEl }); },
+    width: 640, height: 480,
+});
+cameraUtil.start();
+
+// ── Animation ──────────────────────────────────────────────────────────
+function animate() {
+    requestAnimationFrame(animate);
+
+    // Screen shake
+    if (shakeIntensity > 0) {
+        renderer.domElement.style.transform = `translate(${(Math.random()-0.5)*shakeIntensity*40}px,${(Math.random()-0.5)*shakeIntensity*40}px)`;
+    } else {
+        renderer.domElement.style.transform = 'translate(0,0)';
+    }
+
+    // Lerp particles
+    for (let i = 0; i < COUNT*3; i++) {
+        pos[i] += (tPos[i] - pos[i]) * 0.08;
+        col[i] += (tCol[i] - col[i]) * 0.08;
+    }
+    for (let i = 0; i < COUNT; i++) siz[i] += (tSiz[i] - siz[i]) * 0.08;
+
+    geo.attributes.position.needsUpdate = true;
+    geo.attributes.color.needsUpdate = true;
+    geo.attributes.size.needsUpdate = true;
+
+    // Rotation per style
+    switch(currentTech) {
+        case 'water':   pts.rotation.y += 0.004; pts.rotation.z += 0.002; break;
+        case 'flame':   pts.rotation.y += 0.015; break;
+        case 'thunder': pts.rotation.z += 0.025; pts.rotation.y += 0.01; break;
+        case 'wind':    pts.rotation.z -= 0.02; pts.rotation.y += 0.018; break;
+        case 'stone':   pts.rotation.y += 0.003; break;
+        default:        pts.rotation.y += 0.003; break;
+    }
+
+    composer.render();
+}
+animate();
+
+window.addEventListener('resize', () => {
+    cam.aspect = innerWidth / innerHeight;
+    cam.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+    composer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
